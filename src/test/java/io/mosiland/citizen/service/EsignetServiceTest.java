@@ -69,7 +69,7 @@ class EsignetServiceTest {
         String token=sign(new JWTClaimsSet.Builder().subject("subject").build(),key);
         assertFalse(EsignetService.verifySignature(SignedJWT.parse(token),new JWKSet(other.toPublicJWK()),false));
     }
-    @Test void localHealthPortalModeDecodesKycSignedByDifferentKey()throws Exception{
+    @Test void localBackchannelModeDecodesKycSignedByDifferentKey()throws Exception{
         RSAKey kyc=new RSAKeyGenerator(2048).keyID("ida-kyc").generate();
         String token=sign(new JWTClaimsSet.Builder().subject("subject").claim("name","Demo").build(),kyc);
         assertEquals("Demo",service.decodeBackchannelUserInfo(token).get("name"));
@@ -84,11 +84,11 @@ class EsignetServiceTest {
     @Test void publicOriginDefaultsToStrictAndCannotEnableDemoMode()throws Exception{
         env.setProperty("APP_ORIGIN","https://portal.example");
         var config=new EsignetConfig(env);
-        assertFalse(config.healthPortalUserinfoMode());
-        env.setProperty("ESIGNET_USERINFO_MODE","health-portal");
-        assertThrows(IllegalArgumentException.class,config::healthPortalUserinfoMode);
+        assertFalse(config.localBackchannelUserinfoMode());
+        env.setProperty("ESIGNET_USERINFO_MODE","local-backchannel");
+        assertThrows(IllegalArgumentException.class,config::localBackchannelUserinfoMode);
     }
-    @Test void localHealthPortalModeDecryptsThenDecodesJwe()throws Exception{
+    @Test void localBackchannelModeDecryptsThenDecodesJwe()throws Exception{
         RSAKey encryptionKey=new RSAKeyGenerator(2048).keyID("rp-encryption").generate();
         Path privateKey=folder.resolve("encryption.jwk");
         Files.writeString(privateKey,encryptionKey.toJSONString());

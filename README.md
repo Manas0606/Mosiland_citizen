@@ -4,7 +4,7 @@ Java 17, Spring Boot and Vaadin Flow portal for consent-based identity verificat
 
 ## Local setup
 
-Requires JDK 17, Maven 3.9+, Node.js 22 for the Vaadin build, access to eSignet and a registered relying-party client. Copy .env.example to .env and configure the client ID, provider endpoints and signing JWK (default secrets/client.jwk). Reuse your existing working configuration if appropriate. Never commit real credentials.
+Requires JDK 17, Maven 3.9+, Node.js 22 for the Vaadin build, access to eSignet and a registered relying-party client. Copy .env.example to .env and configure the client ID, provider endpoints and signing JWK (default secrets/client.jwk). If migrating an existing working portal, copy its actual .env and secrets directory instead. The example file is not loaded as runtime configuration. Never commit real credentials.
 
 The registered callback must be http://localhost:8080/api/auth/callback for local use. For another origin, set APP_ORIGIN and register the matching callback.
 
@@ -15,6 +15,16 @@ mvn clean spring-boot:run
 ```
 
 Open http://localhost:8080. Stop other applications on port 8080 first.
+
+For Windows Command Prompt (CMD), use:
+
+```cmd
+set "JAVA_HOME=C:\Program Files\Java\jdk-17"
+set "PATH=%JAVA_HOME%\bin;%PATH%"
+mvn clean spring-boot:run
+```
+
+If sign-in is unavailable, inspect the server startup log for `eSignet sign-in not configured`. Ensure the private key is an existing readable file at the configured path, or provide the private JWK through an environment variable. No credentials are bundled with this public repository.
 
 ## Docker
 
@@ -50,4 +60,4 @@ No alternate designs, React application, generated build output or private crede
 
 The existing authorization-code, PKCE, nonce, consent, token exchange, UserInfo and session flow is retained. The portal displays consented identity information, not independent citizenship or service eligibility certification.
 
-Local loopback mode preserves Health Services-compatible UserInfo handling: it trusts the authenticated HTTPS response rather than independently verifying its JWT signature. Shared deployments require strict UserInfo signature verification, trusted signing keys, HTTPS and secure session cookies. Provider-side branding depends on the registered eSignet client.
+Local loopback UserInfo mode (local-backchannel): it trusts the authenticated HTTPS response rather than independently verifying its JWT signature. Shared deployments require strict UserInfo signature verification, trusted signing keys, HTTPS and secure session cookies. Provider-side branding depends on the registered eSignet client.

@@ -1,6 +1,9 @@
 package io.mosiland.citizen.config;
 
 import org.springframework.core.env.Environment;
+import jakarta.annotation.PostConstruct;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import java.net.URI;
 import java.nio.file.Files;
@@ -8,6 +11,7 @@ import java.nio.file.Path;
 
 @Component
 public class EsignetConfig {
+    private static final Logger log = LoggerFactory.getLogger(EsignetConfig.class);
     private final Environment env;
     public EsignetConfig(Environment env) { this.env = env; }
 
@@ -32,18 +36,19 @@ public class EsignetConfig {
     public String userinfoAudience() { return value("ESIGNET_USERINFO_AUDIENCE", clientId()); }
     public boolean legacyUserinfoClaims() { return Boolean.parseBoolean(value("ESIGNET_ALLOW_LEGACY_USERINFO_CLAIMS", "true")); }
     /**
-     * Local demonstration parity with Health Services: trust the authenticated
+     * Local loopback compatibility: trust the authenticated
      * HTTPS UserInfo response, not an independently verified UserInfo JWS.
      * Non-loopback deployments must use strict signature verification.
      */
-    public boolean healthPortalUserinfoMode() {
+    public boolean localBackchannelUserinfoMode() {
         URI app = URI.create(origin());
         boolean local = "http".equalsIgnoreCase(app.getScheme())
             && ("localhost".equalsIgnoreCase(app.getHost()) || "127.0.0.1".equals(app.getHost()) || "[::1]".equals(app.getHost()))
             && app.getUserInfo()==null && app.getQuery()==null && app.getFragment()==null;
-        String mode = value("ESIGNET_USERINFO_MODE", local ? "health-portal" : "strict");
+        String mode = value("ESIGNET_USERINFO_MODE", local ? "local-backchannel" : "strict");
         if ("strict".equalsIgnoreCase(mode)) return false;
-        if ("health-portal".equalsIgnoreCase(mode) && local) return true;
+        // Accept the former configuration value only for backward compatibility.
+        if (("local-backchannel".equalsIgnoreCase(mode) || "health-portal".equalsIgnoreCase(mode)) && local) return true;
         throw new IllegalArgumentException("Invalid UserInfo mode for application origin");
     }
     public String userinfoJwksFile() { return value("ESIGNET_USERINFO_JWKS_FILE", ""); }
@@ -65,9 +70,31 @@ public class EsignetConfig {
         String json = value("ESIGNET_USERINFO_JWK", value("JWE_USERINFO_PRIVATE_KEY", ""));
         return json.isEmpty() ? Files.readString(Path.of(value("ESIGNET_USERINFO_JWK_FILE", "./secrets/userinfo.jwk"))) : json;
     }
+    // This check intentionally does not log key material, client IDs or filesystem paths.
     public boolean configured() {
-        return !clientId().isBlank() && (!value("ESIGNET_PRIVATE_JWK", value("CLIENT_PRIVATE_KEY", "")).isBlank()
-            || Files.isReadable(Path.of(value("ESIGNET_PRIVATE_JWK_FILE", "./secrets/client.jwk"))));
+        return configurationIssue() == null;
+    }
+
+    String configurationIssue() {
+        if (clientId().isBlank()) return "Missing registered eSignet client ID";
+        if (!value("ESIGNET_PRIVATE_JWK", value("CLIENT_PRIVATE_KEY", "")).isBlank()) return null;
+        try {
+            Path key = Path.of(value("ESIGNET_PRIVATE_JWK_FILE", "./secrets/client.jwk"));
+            if (!Files.isRegularFile(key) || !Files.isReadable(key)) {
+                return "Private signing JWK file is missing or unreadable; configure ESIGNET_PRIVATE_JWK_FILE or ESIGNET_PRIVATE_JWK";
+            }
+            if (Files.size(key) == 0) return "Private signing JWK file is empty";
+            return null;
+        } catch (Exception e) {
+            return "Private signing JWK file cannot be accessed; check ESIGNET_PRIVATE_JWK_FILE";
+        }
+    }
+
+    @PostConstruct
+    void reportSignInConfiguration() {
+        String issue = configurationIssue();
+        if (issue == null) log.info("eSignet sign-in configuration present");
+        else log.warn("eSignet sign-in not configured: {}", issue);
     }
     public String trusted(String value) {
         URI url = URI.create(value), base = URI.create(service());

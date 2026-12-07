@@ -206,11 +206,11 @@ public class EsignetService {
     // TLS-validated HTTPS endpoint with the access token from this code exchange.
     // No browser-supplied JWT is accepted here.
     Map<String,Object> decodeBackchannelUserInfo(String response)throws Exception{
-        boolean healthPortalMode=config.healthPortalUserinfoMode();
-        if(healthPortalMode)log.warn("Local demo Health Portal UserInfo mode: trusting direct authenticated HTTPS response; independent UserInfo JWS verification is not performed");
-        return decodeUserInfo(response,healthPortalMode);
+        boolean localBackchannelMode=config.localBackchannelUserinfoMode();
+        if(localBackchannelMode)log.warn("Local backchannel UserInfo mode: trusting direct authenticated HTTPS response; independent UserInfo JWS verification is not performed");
+        return decodeUserInfo(response,localBackchannelMode);
     }
-    private Map<String,Object> decodeUserInfo(String response,boolean healthPortalMode)throws Exception{
+    private Map<String,Object> decodeUserInfo(String response,boolean localBackchannelMode)throws Exception{
         String raw=response.strip();
         if(raw.startsWith("{")){
             Map<String,Object> object=json(raw);
@@ -239,8 +239,8 @@ public class EsignetService {
             if(!JWEAlgorithm.RSA_OAEP_256.equals(jwe.getHeader().getAlgorithm())||!Set.of(EncryptionMethod.A256GCM,EncryptionMethod.A128GCM,EncryptionMethod.A256CBC_HS512).contains(jwe.getHeader().getEncryptionMethod()))throw new SafeFailure("UNSUPPORTED_JWE_ENCRYPTION");
             jwe.decrypt(new RSADecrypter(readKey(config.decryptionKey())));raw=jwe.getPayload().toString();
         }else if("jwe".equalsIgnoreCase(config.responseType()))throw new SafeFailure("ENCRYPTED_USERINFO_EXPECTED");
-        if(healthPortalMode){
-            // Equivalent to Health Services jose.decodeJwt(response).
+        if(localBackchannelMode){
+            // Decode the direct authenticated HTTPS response in local mode.
             // Deliberately selected before verification; never a fallback from
             // an invalid signature in strict mode. ID token validation and
             // mandatory subject matching remain in exchange().
