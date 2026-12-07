@@ -1,0 +1,11 @@
+target
+node_modules
+.git
+.env
+secrets
+.idea
+
+dist
+.vaadin
+frontend/generated
+src/main/frontend/generated

@@ -1,0 +1,42 @@
+name: Mosiland Citizen Services CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Unit tests and production frontend build
+        run: mvn -B -Pproduction clean verify
+      - name: Verify portal starts
+        run: |
+          java -jar target/mosiland-citizen-1.0.0-SNAPSHOT.jar > /tmp/mosiland-citizen.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; cat /tmp/mosiland-citizen.log' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:8080/api/health | grep -q '"UP"'; then
+              curl -fsS http://localhost:8080/ > /tmp/mosiland-citizen-home.html
+              curl -fsS http://localhost:8080/styles/mosiland.css | grep -q 'ml-planet-wrap'
+              curl -fsS http://localhost:8080/media/mosiland-planet.svg > /tmp/mosiland-planet.svg
+              curl -fsS http://localhost:8080/styles/mosiland-interstellar.css > /tmp/mosiland-interstellar.css
+              for asset in deep-space alien starship asteroid; do curl -fsS "http://localhost:8080/media/mosiland-$asset.svg" > "/tmp/mosiland-$asset.svg"; done
+              exit 0
+            fi
+            if ! kill -0 "$pid" 2>/dev/null; then exit 1; fi
+            sleep 2
+          done
+          exit 1

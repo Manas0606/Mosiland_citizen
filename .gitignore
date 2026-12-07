@@ -1,0 +1,29 @@
+target/
+node_modules/
+frontend/generated/
+src/main/frontend/generated/
+pnpm-lock.yaml
+vite.generated.ts
+.env
+secrets/
+.idea/
+*.iml
+
+# Legacy build output and Vaadin-generated files
+/dist/
+/.vaadin/
+/dev-bundle/
+/vite.config.js
+
+# Additional Vaadin tooling locks and generated configuration backups
+/.vaadin-node-tasks.lock
+/tsconfig.json.*.bak
+/frontend/index.html
+/src/main/bundles/
+
+# Vaadin-generated browser build manifests (not authored application code)
+/package.json
+/package-lock.json
+/tsconfig.json
+/types.d.ts
+/vite.config.ts

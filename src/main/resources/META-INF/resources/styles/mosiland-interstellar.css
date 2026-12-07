@@ -1,0 +1,53 @@
+/* DESIGN 02 / INTERSTELLAR — layered dimensional scene, no external runtime. */
+#mosiland{--cyan:#9cf9ff;--violet:#c9a5ff;--gold:#f7d9aa;--muted:#b2c1d9;--line:#91b5e83c}
+.ml-universe{background:#02040d url('/media/mosiland-deep-space.svg') center/cover no-repeat}
+.ml-nebula{opacity:.7}.ml-grid{opacity:.6}
+.ml-header{background:linear-gradient(110deg,#071021e8,#13162be0);border-bottom-color:#91caff4d;box-shadow:0 12px 50px #01020c80}
+.ml-brand strong{letter-spacing:.16em}.ml-brand small{color:#d1eaff;letter-spacing:.15em}
+.ml-hero{min-height:790px;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);padding-top:50px;padding-bottom:85px;overflow:hidden;background:radial-gradient(ellipse at 80% 50%,#2f416a44,transparent 65%);isolation:isolate}
+.ml-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#030612f0 0%,#040817b5 32%,transparent 72%);pointer-events:none}
+.ml-headline{font-size:clamp(70px,8.1vw,133px);text-shadow:0 14px 35px #03040c;letter-spacing:-.025em}.ml-gradient{background-image:linear-gradient(95deg,#f1ffff 0%,#8defff 35%,#cfb5ff 85%)}
+.ml-lead{color:#d4def0!important}.ml-kicker{letter-spacing:.14em}
+.ml-interstellar{position:relative;width:116%;max-width:none;margin-inline-start:-6%;min-height:660px;aspect-ratio:1.06;isolation:isolate;perspective:1200px;overflow:visible;pointer-events:none}
+.ml-space-depth{position:absolute;inset:-18% -17% -12% -18%;z-index:-2;mask-image:radial-gradient(ellipse,#000 35%,transparent 76%);animation:spaceDepth 24s ease-in-out infinite alternate}
+.ml-space-depth img{width:100%;height:100%;object-fit:cover}
+.ml-deep-planet{position:absolute;inset:-5% 2% 9% -10%;z-index:0;filter:drop-shadow(0 0 28px #55b3f966);animation:deepPlanet 13s ease-in-out infinite}
+.ml-deep-planet img{width:100%;height:100%;object-fit:contain}
+.ml-space-horizon{position:absolute;inset:20% -16% -22% -18%;z-index:1;background:radial-gradient(ellipse at 55% 75%,#94e7ff2e,transparent 55%);filter:blur(24px)}
+.ml-interstellar .ml-orbit-a{inset:1%;z-index:1}.ml-interstellar .ml-orbit-b{inset:-3%;z-index:1}
+.ml-asteroid{position:absolute;z-index:2;filter:drop-shadow(0 12px 16px #01030b99);will-change:transform}
+.ml-asteroid img{width:100%;height:auto;display:block}
+.ml-asteroid-one{width:19%;top:3%;right:3%;animation:asteroidOne 15s ease-in-out infinite alternate}
+.ml-asteroid-two{width:14%;left:0;bottom:7%;animation:asteroidTwo 11s ease-in-out infinite alternate}
+.ml-asteroid-three{width:7%;top:29%;left:9%;animation:asteroidThree 19s linear infinite}
+.ml-starship{position:absolute;z-index:5;width:50%;left:-2%;bottom:12%;filter:drop-shadow(0 14px 24px #0b103dbb);animation:starshipFlight 9s ease-in-out infinite}
+.ml-starship img{display:block;position:relative;width:100%;height:auto;z-index:1}
+.ml-engine{position:absolute;left:20%;right:20%;bottom:4%;height:38%;background:radial-gradient(ellipse at 50% 20%,#fff 1%,#9dfaffaa 12%,#348bff44 45%,transparent 75%);filter:blur(9px);animation:engineBreath 1.9s ease-in-out infinite}
+.ml-alien{position:absolute;z-index:4;right:-3%;bottom:-8%;width:51%;mask-image:linear-gradient(#000 70%,transparent 100%);filter:drop-shadow(-8px 0 27px #83eaff40);animation:ambassadorFloat 6s ease-in-out infinite}
+.ml-alien img{width:100%;height:auto;display:block}
+.ml-interstellar .ml-hud-top{top:0;left:3%;z-index:6}.ml-interstellar .ml-hud-bottom{left:4%;bottom:1%;z-index:6}.ml-interstellar .ml-coordinate{top:22%;right:3%;bottom:auto}
+.ml-space-spark{position:absolute;width:24%;height:1px;background:linear-gradient(90deg,transparent,#e8faff,transparent);box-shadow:0 0 14px #a8cfff;z-index:2;transform:rotate(-26deg);animation:spaceSpark 6s linear infinite}
+.ml-space-spark-one{top:23%;left:0}.ml-space-spark-two{top:40%;left:43%;animation-delay:-3s}
+@keyframes spaceDepth{to{transform:scale(1.12) translate(-2%,3%)}}
+@keyframes deepPlanet{0%,100%{transform:translateY(0) rotate(-5deg) scale(1)}50%{transform:translateY(-15px) rotate(2deg) scale(1.045)}}
+@keyframes asteroidOne{from{transform:translate(0,0) rotate(-15deg)}to{transform:translate(-45px,30px) rotate(25deg)}}
+@keyframes asteroidTwo{from{transform:translate(0,0) rotate(15deg)}to{transform:translate(40px,-35px) rotate(-45deg)}}
+@keyframes asteroidThree{from{transform:translate(0,0) rotate(0)}to{transform:translate(34px,17px) rotate(360deg)}}
+@keyframes starshipFlight{0%,100%{transform:translate(-12px,8px) rotate(-10deg) scale(.94)}50%{transform:translate(22px,-40px) rotate(-2deg) scale(1.06)}}
+@keyframes engineBreath{50%{opacity:.55;transform:scale(1.3,1.2)}}
+@keyframes ambassadorFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-8px) rotate(1deg)}}
+@keyframes spaceSpark{0%{transform:translate(-130%,70px) rotate(-26deg);opacity:0}12%,65%{opacity:.8}100%{transform:translate(350%,-140px) rotate(-26deg);opacity:0}}
+.ml-access{background:linear-gradient(130deg,#142d43f2,#0a1226f2 44%,#39214df0);box-shadow:0 30px 80px #0009,0 0 60px #6db2ff24,inset 0 1px #d1faff66;border-color:#a2eaff8c}
+.ml-feature{border-radius:10px;background:linear-gradient(150deg,#1b324df0,#101425f0 75%);box-shadow:0 10px 0 -5px #2c4872,0 25px 48px #0008,inset 0 1px #b9e8ff24;transform:perspective(850px) rotateX(4deg)}
+.ml-feature:hover{transform:perspective(850px) rotateX(-7deg) rotateY(5deg) translateY(-9px)}
+.ml-transmission{min-height:560px;background:#090f23 url('/media/mosiland-deep-space.svg') center/cover}
+.ml-transmission-planet{width:100%;inset:0;opacity:.85;animation:spaceDepth 20s ease-in-out infinite alternate}.ml-transmission-planet img{height:100%;object-fit:cover}
+.ml-transmission-craft{position:absolute;width:min(47%,640px);right:3%;bottom:5%;z-index:0;animation:starshipFlight 9s ease-in-out infinite;pointer-events:none}
+.ml-transmission-craft img{width:100%;height:auto;filter:drop-shadow(0 0 25px #66eaff55)}.ml-transmission-copy{z-index:1}
+.ml-identity{background:linear-gradient(125deg,#1c3950e8,#10182ce8 48%,#302045e8);box-shadow:0 24px 70px #0009,0 0 55px #77d6ff30}
+.ml-data-tile{background:linear-gradient(145deg,#243d55e0,#101a2fe0);box-shadow:inset 0 1px #a0d6ff2c,0 8px 18px #0002}
+.ml-intro{background:#02040d url('/media/mosiland-deep-space.svg') center/cover}.ml-intro::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse,#14305222,#02040cb0 70%);pointer-events:none}
+.ml-loading{overflow:hidden}.ml-loading .ml-interstellar{width:100%;margin:0;min-height:480px}
+@media(max-width:1100px){.ml-hero{min-height:680px}.ml-interstellar{min-height:530px}.ml-headline{font-size:clamp(58px,8vw,105px)}}
+@media(max-width:760px){.ml-hero{grid-template-columns:1fr;min-height:0;padding-bottom:70px}.ml-interstellar{width:100%;margin:0;min-height:0;aspect-ratio:1.05}.ml-alien{right:0;bottom:0;width:46%}.ml-starship{width:49%;bottom:16%;left:2%}.ml-interstellar .ml-hud-bottom{bottom:0}.ml-headline{font-size:clamp(58px,12vw,100px)}.ml-transmission{min-height:460px}.ml-transmission-craft{width:62%;right:-8%;bottom:3%;opacity:.75}.ml-loading .ml-interstellar{min-height:0;max-width:370px}.ml-feature{transform:none}.ml-feature:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.ml-space-depth,.ml-deep-planet,.ml-asteroid,.ml-starship,.ml-engine,.ml-alien,.ml-space-spark,.ml-transmission-craft{animation:none!important}.ml-space-spark{display:none}}

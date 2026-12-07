@@ -1,0 +1,10 @@
+services:
+  mosiland-citizen:
+    image: mosiland-citizen:local
+    build: .
+    ports:
+      - "8080:8080"
+    env_file: .env
+    volumes:
+      - ./secrets:/app/secrets:ro
+      - ./profile-config.json:/app/profile-config.json:ro

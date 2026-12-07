@@ -1,0 +1,53 @@
+# Mosiland Citizen Services
+
+Java 17, Spring Boot and Vaadin Flow portal for consent-based identity verification through eSignet. Includes the selected cosmic design, a three-second welcome intro, six languages and a consented identity profile.
+
+## Local setup
+
+Requires JDK 17, Maven 3.9+, Node.js 22 for the Vaadin build, access to eSignet and a registered relying-party client. Copy .env.example to .env and configure the client ID, provider endpoints and signing JWK (default secrets/client.jwk). Reuse your existing working configuration if appropriate. Never commit real credentials.
+
+The registered callback must be http://localhost:8080/api/auth/callback for local use. For another origin, set APP_ORIGIN and register the matching callback.
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Java\jdk-17"
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+mvn clean spring-boot:run
+```
+
+Open http://localhost:8080. Stop other applications on port 8080 first.
+
+## Docker
+
+Configure .env and secrets/ before running:
+
+```sh
+docker compose up --build -d
+docker compose logs -f mosiland-citizen
+docker compose down
+```
+
+The service uses Java 17 and mounts keys and profile configuration at runtime.
+
+## Build and test
+
+```sh
+mvn clean test
+mvn -Pproduction clean verify
+java -jar target/mosiland-citizen-1.0.0-SNAPSHOT.jar
+```
+
+## Structure
+
+- src/main/java/io/mosiland/citizen: application, authentication, security, services and Vaadin UI.
+- src/main/resources/META-INF/resources: local illustrations, styles and translations.
+- frontend: Vaadin CSS and sign-in component styling.
+- profile-config.json: requested claims and display labels.
+- src/test: authentication, session, profile and sign-in tests.
+
+No alternate designs, React application, generated build output or private credentials are included.
+
+## Authentication and deployment
+
+The existing authorization-code, PKCE, nonce, consent, token exchange, UserInfo and session flow is retained. The portal displays consented identity information, not independent citizenship or service eligibility certification.
+
+Local loopback mode preserves Health Services-compatible UserInfo handling: it trusts the authenticated HTTPS response rather than independently verifying its JWT signature. Shared deployments require strict UserInfo signature verification, trusted signing keys, HTTPS and secure session cookies. Provider-side branding depends on the registered eSignet client.

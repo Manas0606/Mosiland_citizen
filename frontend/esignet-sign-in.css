@@ -1,0 +1,45 @@
+/* Dedicated styling for the application-owned Java Vaadin sign-in component. */
+vaadin-button.esignet-sign-in {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 56px;
+    height: auto;
+    margin: 0;
+    padding: 10px 14px;
+    background: #fff;
+    color: #171717;
+    border: 1px solid #dedede;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px #0002;
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.3;
+    cursor: pointer;
+    --lumo-button-size: 56px;
+}
+vaadin-button.esignet-sign-in::part(label) {
+    color: #171717;
+    white-space: normal;
+    overflow: visible;
+}
+vaadin-button.esignet-sign-in::part(prefix) { margin-inline-end: 10px; }
+vaadin-button.esignet-sign-in img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+vaadin-button.esignet-sign-in:hover:not([disabled]) {
+    background: #f3f3f3;
+    border-color: #c4c4c4;
+}
+vaadin-button.esignet-sign-in:focus-visible,
+vaadin-button.esignet-sign-in[focus-ring] {
+    outline: 2px solid #d5ff5f;
+    outline-offset: 3px;
+}
+vaadin-button.esignet-sign-in[disabled] {
+    cursor: wait;
+    opacity: .7;
+}

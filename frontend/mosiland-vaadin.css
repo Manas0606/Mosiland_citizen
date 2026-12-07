@@ -1,0 +1,6 @@
+@import '@fontsource/space-grotesk/400.css';
+@import '@fontsource/space-grotesk/600.css';
+@import '@fontsource/barlow-condensed/700.css';
+html,body{margin:0;background:#050713;color:#edf6ff}
+#mosiland{--lumo-base-color:#0f172a;--lumo-body-text-color:#edf6ff;--lumo-primary-color:#83f6ff;--lumo-secondary-text-color:#9caecc}
+#mosiland .ml-login vaadin-button.esignet-sign-in{background:#fff;color:#171717;border-color:#e8faff;box-shadow:0 0 25px #6edfff3d}
