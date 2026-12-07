@@ -4,7 +4,7 @@ Java 17, Spring Boot and Vaadin Flow portal for consent-based identity verificat
 
 ## Local setup
 
-Requires JDK 17, Maven 3.9+, Node.js 22 for the Vaadin build, access to eSignet and a registered relying-party client. Copy .env.example to .env and configure the client ID, provider endpoints and signing JWK (default secrets/client.jwk). If migrating an existing working portal, copy its actual .env and secrets directory instead. The example file is not loaded as runtime configuration. Never commit real credentials.
+Requires JDK 17, Maven 3.9+, Node.js 22 for the Vaadin build, access to eSignet and a registered relying-party client. Copy .env.example to .env and configure the client ID, provider endpoints and signing JWK (default secrets/client.jwk). If migrating an existing working portal, copy its actual .env and secrets directory instead. On Windows, run `setup-local.cmd "C:\path\to\working-portal"` from this repository. This copies configuration locally, prompts before replacing an existing .env, and preserves existing key files. If a key is configured outside the source secrets directory, make sure the configured path remains accessible. The example file is not loaded as runtime configuration. Never commit real credentials.
 
 The registered callback must be http://localhost:8080/api/auth/callback for local use. For another origin, set APP_ORIGIN and register the matching callback.
 
