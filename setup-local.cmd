@@ -1,6 +1,7 @@
 @echo off
 setlocal DisableDelayedExpansion
 pushd "%~dp0" || exit /b 1
+if /I "%~1"=="--dst-dev" goto ready
 set "SOURCE="
 if not "%~1"=="" set "SOURCE=%~f1"
 if defined SOURCE goto validate
@@ -71,7 +72,28 @@ if errorlevel 1 goto failed
 :complete
 echo Local transfer completed. No credentials were printed or committed.
 :ready
-echo Existing eSignet configuration and key are ready. Set the Employee database properties in .env.
+REM Update only non-secret DST Dev properties in the local .env; preserve existing credentials.
+powershell.exe -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; $keys=@('ESIGNET_SERVICE_URL','ESIGNET_AUTHORIZE_URI','ESIGNET_TOKEN_ENDPOINT','ESIGNET_USERINFO_ENDPOINT','ESIGNET_JWKS_URL','ESIGNET_AUD_URL','ESIGNET_TOKEN_ISSUER','ESIGNET_CLIENT_ID','EMPLOYEE_DB_URL','EMPLOYEE_DB_USERNAME'); $desired=@{}; foreach($line in (Get-Content -LiteralPath '.env.example')) { if($line -match '^([A-Z_]+)=(.*)
+echo Restart with Java 17 and check the eSignet configuration status in the startup log.
+popd
+exit /b 0
+:failed
+echo Configuration transfer failed. Do not start the portal until both configuration and keys are copied.
+popd
+exit /b 1
+ -and $keys -contains $Matches[1]) { $desired[$Matches[1]]=$Matches[2] } }; foreach($key in $keys) { if(!$desired.ContainsKey($key)) { throw 'Missing DST Dev template property' } }; $path=Join-Path (Get-Location).Path '.env'; $lines=@(); if(Test-Path -LiteralPath $path) { $lines=@(Get-Content -LiteralPath $path) }; $oldClient=@($lines | Where-Object { $_ -match '^\s*ESIGNET_CLIENT_ID\s*=' }); if($oldClient.Count -ne 1 -or ($oldClient[0] -split '=',2)[1].Trim().Trim([char]34) -ne $desired['ESIGNET_CLIENT_ID']) { $desired['EMPLOYEE_CERTIFY_SUB_MATCH']='false' }; $seen=@{}; $result=New-Object 'System.Collections.Generic.List[string]'; foreach($line in $lines) { if($line -match '^\s*([A-Z_]+)\s*=') { $key=$Matches[1]; if($desired.ContainsKey($key)) { if(!$seen.ContainsKey($key)) { $result.Add($key+'='+$desired[$key]); $seen[$key]=$true }; continue }; if($key -eq 'ESIGNET_EXPECTED_ISSUER') { $result.Add('ESIGNET_EXPECTED_ISSUER='+($desired['ESIGNET_SERVICE_URL'] -replace '/v1/esignet
+echo Restart with Java 17 and check the eSignet configuration status in the startup log.
+popd
+exit /b 0
+:failed
+echo Configuration transfer failed. Do not start the portal until both configuration and keys are copied.
+popd
+exit /b 1
+,'')); continue }; if($key -eq 'VITE_ESIGNET_CLIENT_ID') { $result.Add('VITE_ESIGNET_CLIENT_ID='+$desired['ESIGNET_CLIENT_ID']); continue } }; $result.Add($line) }; foreach($key in ($desired.Keys | Sort-Object)) { if(!$seen.ContainsKey($key)) { $result.Add($key+'='+$desired[$key]) } }; $tmp=$path+'.dst-tmp'; try { [IO.File]::WriteAllLines($tmp,$result.ToArray(),(New-Object System.Text.UTF8Encoding($false))); Move-Item -LiteralPath $tmp -Destination $path -Force } finally { if(Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Force } }"
+if errorlevel 1 goto failed
+echo DST Dev URL, Client ID and database connection defaults updated in .env.
+echo Existing database password and private JWK were not changed.
+echo Ensure the private JWK is registered for this Client ID.
 echo Restart with Java 17 and check the eSignet configuration status in the startup log.
 popd
 exit /b 0

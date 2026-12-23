@@ -13,3 +13,4 @@ src/main/frontend/generated
 # Original private configuration archive must never be committed or baked into an image.
 Mosiland_citizen.zip
 dst-dev-local-config.zip
+.env.dst-tmp
