@@ -27,3 +27,6 @@ secrets/
 /tsconfig.json
 /types.d.ts
 /vite.config.ts
+
+# Original private configuration archive must never be committed or baked into an image.
+Mosiland_citizen.zip
