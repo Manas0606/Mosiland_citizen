@@ -6,6 +6,12 @@ Java 17, Spring Boot and Vaadin Flow portal for consent-based identity verificat
 
 Requires JDK 17, Maven 3.9+, Node.js 22 for the Vaadin build, access to eSignet and a registered relying-party client. Copy .env.example to .env and configure the client ID, provider endpoints and signing JWK (default secrets/client.jwk). If migrating an existing working portal, copy its actual .env and secrets directory instead. On Windows, run `setup-local.cmd` from this repository. It automatically finds the original `Mosiland_citizen.zip` in the project folder, its parent directory or Downloads. Alternatively run `setup-local.cmd "C:\path\to\Mosiland_citizen.zip"` or `setup-local.cmd "C:\path\to\working-portal"`. ZIP setup reads only `.env` and `secrets/client.jwk` and validates the key before copying; it never extracts source code or generated content. This copies configuration and its matching key files locally as one setup operation. If local configuration or a secrets directory already exists, it asks before replacing matching files. A source with the default key but no .env can also be copied; ensure the registered client configuration matches. If a key is configured outside the source secrets directory, make sure the configured path remains accessible. Relative paths outside secrets/ may need updating after migration. The helper never prints credentials or commits files. The example file is not loaded as runtime configuration. Never commit real credentials.
 
+### DST Dev environment
+
+The tracked defaults and .env.example are configured for the DST Dev issuer (`https://esignet-mosipid.dst-dev.mosip.net`) and the `inji_certify_employee` database at `postgres.dst-dev.mosip.net:5432`. The actual provider endpoint paths use the previous MOSIP eSignet deployment convention and must be checked against DST Dev discovery. The existing database schema and table are unchanged. Keep the database password and signing key local.
+
+The previously working ZIP used a different Client ID. Do not rely on its old .env for DST Dev. Copy the registered DST Dev client's corresponding private JWK to `secrets/client.jwk` and use the DST Dev values in .env.example or the private configuration provided separately. Reusing the original ZIP key works only if the same public key is registered for the DST Dev client. Never commit .env, signing keys, or configuration ZIPs.
+
 The registered callback must be http://localhost:8080/api/auth/callback for local use. For another origin, set APP_ORIGIN and register the matching callback.
 
 ```powershell

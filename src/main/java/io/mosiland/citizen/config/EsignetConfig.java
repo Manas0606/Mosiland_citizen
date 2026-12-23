@@ -22,11 +22,11 @@ public class EsignetConfig {
         if (v.length() >= 2 && v.startsWith("\"") && v.endsWith("\"")) v = v.substring(1, v.length()-1);
         return v;
     }
-    public String service() { return value("ESIGNET_SERVICE_URL", "https://esignet.mosip-demo.mosip.net/v1/esignet").replaceAll("/+$", ""); }
-    public String authorize() { return trusted(value("ESIGNET_AUTHORIZE_URI", "https://esignet.mosip-demo.mosip.net/authorize")); }
+    public String service() { return value("ESIGNET_SERVICE_URL", "https://esignet-mosipid.dst-dev.mosip.net/v1/esignet").replaceAll("/+$", ""); }
+    public String authorize() { return trusted(value("ESIGNET_AUTHORIZE_URI", "https://esignet-mosipid.dst-dev.mosip.net/authorize")); }
     public String token() { return trusted(value("ESIGNET_TOKEN_ENDPOINT", service()+"/oauth/v2/token")); }
     public String userinfo() { return trusted(value("ESIGNET_USERINFO_ENDPOINT", service()+"/oidc/userinfo")); }
-    public String jwks() { return trusted(value("ESIGNET_JWKS_URL", "https://esignet.mosip-demo.mosip.net/.well-known/jwks.json")); }
+    public String jwks() { return trusted(value("ESIGNET_JWKS_URL", "https://esignet-mosipid.dst-dev.mosip.net/.well-known/jwks.json")); }
     public String parEndpoint() { return trusted(value("ESIGNET_PAR_ENDPOINT", service()+"/oauth/par")); }
     public String tokenAudience() { return value("ESIGNET_AUD_URL", token()); }
     public String parAudience() { return value("ESIGNET_PAR_AUD_URL", parEndpoint()); }
@@ -53,7 +53,7 @@ public class EsignetConfig {
     }
     public String userinfoJwksFile() { return value("ESIGNET_USERINFO_JWKS_FILE", ""); }
     public String userinfoJwksUrl() { return trusted(value("ESIGNET_USERINFO_JWKS_URL", service()+"/oauth/.well-known/jwks.json")); }
-    public String clientId() { return value("ESIGNET_CLIENT_ID", "1IQWpkTghWJkAMXnwX3AYiUmFYA20wdw-CnRICPW1uI"); }
+    public String clientId() { return value("ESIGNET_CLIENT_ID", "3M0UtHQRWn6Pte6d8XiDX7crB8x5RuDBFPBm1zAPEDg"); }
     public String scope() { return value("ESIGNET_SCOPE", "openid profile"); }
     public String acr() { return value("ESIGNET_ACR", "mosip:idp:acr:linked-wallet mosip:idp:acr:biometrics mosip:idp:acr:generated-code"); }
     public String origin() { return value("APP_ORIGIN", "http://localhost:8080").replaceAll("/+$", ""); }
