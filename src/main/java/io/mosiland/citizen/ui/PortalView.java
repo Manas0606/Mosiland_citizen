@@ -99,11 +99,11 @@ public class PortalView extends Div implements BeforeEnterObserver {
         main.add(n("div","ml-ribbon",txt("span","","DIGITAL TRUST"),txt("i","","✧"),txt("span","","IDENTITY WITHOUT BOUNDARIES"),txt("i","","✧"),txt("span","","YOUR DATA. YOUR CONSENT."),txt("i","","✧")).attr("aria-hidden","true"));
         main.add(accessPanel());
         main.add(n("section","ml-section",kicker("THE GATEWAY"),n("h2","ml-section-title",txt("span","",t("One identity.")),txt("span","ml-gradient",t("Infinite possibilities."))),
-            txt("p","ml-section-lead",t("Verify your identity, review your employment details and register for an Employee VC.")),
+            txt("p","ml-section-lead",t("Verify your identity, review your generated employment details and register for a demo Employee VC.")),
             n("div","ml-feature-grid-layout",
                 feature("01","shield","Identity verification","Authenticate with your identity provider."),
                 feature("02","lock","Consent first","Review and approve the information you choose to share."),
-                feature("03","card","Identity profile","Review your personal information and employer-approved details."))).attr("id","explore"));
+                feature("03","card","Identity profile","Review your personal information and generated demo employment details."))).attr("id","explore"));
         main.add(n("section","ml-transmission",
             decorative("ml-transmission-planet",n("img","").attr("src","/media/mosiland-deep-space.svg").attr("alt","")),
             decorative("ml-transmission-craft",n("img","").attr("src","/media/mosiland-starship.svg").attr("alt","")),
@@ -178,7 +178,7 @@ public class PortalView extends Div implements BeforeEnterObserver {
         }
         try{
             // The servlet callback has already rotated the session ID.
-            PortalSession.store(session(),identity);
+            PortalSession.store(session(),identity,employees.generateEmployment());
         }catch(RuntimeException e){
             PortalSession.clear(session());
             log.warn("eSignet exchange failed: stage=Session initialization, reason={}",e.getClass().getSimpleName());

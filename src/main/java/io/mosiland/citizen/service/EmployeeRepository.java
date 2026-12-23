@@ -85,8 +85,8 @@ public class EmployeeRepository {
             statement.setTimestamp(i++,Timestamp.valueOf(now));
             statement.setTimestamp(i++,Timestamp.valueOf(now.plusYears(1)));
             statement.setString(i++,record.tokenId());
-            statement.setString(i++,"EMPLOYEE_PORTAL");statement.setTimestamp(i++,Timestamp.valueOf(now));
-            statement.setString(i++,"EMPLOYEE_PORTAL");statement.setTimestamp(i,Timestamp.valueOf(now));
+            statement.setString(i++,"EMPLOYEE_DEMO");statement.setTimestamp(i++,Timestamp.valueOf(now));
+            statement.setString(i++,"EMPLOYEE_DEMO");statement.setTimestamp(i,Timestamp.valueOf(now));
             if(statement.executeUpdate()!=1)throw new SQLException("Employee insert did not affect one row");
         }
     }
@@ -99,7 +99,7 @@ public class EmployeeRepository {
             """;
         try(PreparedStatement statement=statement(conn,sql)) {
             int i=bindDetails(statement,1,record);
-            statement.setString(i++,"EMPLOYEE_PORTAL");statement.setTimestamp(i++,Timestamp.valueOf(LocalDateTime.now(ZoneOffset.UTC)));
+            statement.setString(i++,"EMPLOYEE_DEMO");statement.setTimestamp(i++,Timestamp.valueOf(LocalDateTime.now(ZoneOffset.UTC)));
             statement.setString(i++,id);statement.setString(i,record.tokenId());
             if(statement.executeUpdate()!=1)throw new SQLException("Employee update did not affect one row");
         }

@@ -5,7 +5,7 @@ import com.vaadin.flow.component.textfield.TextField;
 import io.mosiland.citizen.security.AuthenticatedIdentity;
 import io.mosiland.citizen.security.PortalSession;
 import io.mosiland.citizen.service.EmployeeException;
-import io.mosiland.citizen.service.EmployeeRegistry.Employment;
+import io.mosiland.citizen.security.PortalSession.Employment;
 import io.mosiland.citizen.service.EmployeeRegistrationService;
 import jakarta.servlet.http.HttpSession;
 
@@ -23,26 +23,27 @@ public final class EmployeeDetailsView extends Node {
         TextField employeeId=field(t.apply("Employee ID"),64);
         TextField department=field(t.apply("Department"),128);
         TextField designation=field(t.apply("Designation"),128);
-        Checkbox consent=new Checkbox(t.apply("I consent to storing my identity and employment details for Employee VC issuance."));
+        Checkbox consent=new Checkbox(t.apply("I consent to storing my identity and generated employment details for demo Employee VC issuance."));
         consent.getStyle().set("color","#e4f4ff");
         Node status=txt("p","", "").attr("role","status").attr("aria-live","polite");
-        boolean eligible=false;
-        try {
-            Employment approved=service.approvedDetails(identity);
-            employeeId.setValue(approved.employeeId());
-            department.setValue(approved.department());
-            designation.setValue(approved.designation());
-            eligible=true;
-        } catch(EmployeeException e) {
-            status.text(t.apply(e.getMessage()));
+        Employment generated=PortalSession.employment(session.get());
+        String issue=service.configurationIssue();
+        boolean eligible=generated!=null&&issue==null;
+        if(generated!=null) {
+            employeeId.setValue(generated.employeeId());
+            department.setValue(generated.department());
+            designation.setValue(generated.designation());
         }
+        if(issue!=null)status.text(t.apply(issue));
         Node save=button("ml-primary",t.apply("Save employee details"),()->{
             try {
                 AuthenticatedIdentity current=PortalSession.identity(session.get());
                 if(current==null||!Objects.equals(current,identity))
                     throw new EmployeeException("Sign in again before saving.");
-                service.save(current,new Employment(employeeId.getValue(),department.getValue(),designation.getValue()),consent.getValue());
-                status.text(t.apply("Employee record saved. You can now request your Employee VC in Inji."));
+                Employment currentEmployment=PortalSession.employment(session.get());
+                if(!Objects.equals(currentEmployment,generated))throw new EmployeeException("Sign in again before saving.");
+                service.save(current,currentEmployment,consent.getValue());
+                status.text(t.apply("Demo employee record saved. You can now request the test Employee VC in Inji."));
             } catch(EmployeeException e) {
                 status.text(t.apply(e.getMessage()));
             } catch(RuntimeException e) {
@@ -51,14 +52,14 @@ public final class EmployeeDetailsView extends Node {
         });
         if(!eligible)save.getElement().setAttribute("disabled",true);
         add(txt("h2","ml-section-title",t.apply("Employment details")),
-            txt("p","ml-section-lead",t.apply("Review your employer-approved details and save them with your verified identity.")),
+            txt("p","ml-section-lead",t.apply("These employment details are generated randomly for testing, not verified employment. Save them with your consented identity.")),
             n("div","ml-data-grid",n("div","ml-data-tile",employeeId),n("div","ml-data-tile",department),n("div","ml-data-tile",designation)),
             n("div","ml-actions",consent),n("div","ml-actions",save),status);
     }
 
     private static TextField field(String label,int max) {
         TextField input=new TextField(label);
-        input.setWidthFull();input.setRequiredIndicatorVisible(true);input.setMaxLength(max);
+        input.setWidthFull();input.setReadOnly(true);input.setMaxLength(max);
         input.getStyle().set("--lumo-body-text-color","#f0f7ff")
                 .set("--lumo-secondary-text-color","#bcd5f4")
                 .set("--lumo-contrast-10pct","#16253e");
