@@ -6,9 +6,9 @@ import static io.mosiland.citizen.ui.Node.*;
 public final class WelcomeIntro extends Node {
     public WelcomeIntro(){
         super("div","ml-intro");
-        attr("role","status").attr("aria-label","Welcome to Mosiland Citizen Services");
+        attr("role","status").attr("aria-label","Welcome to Mosiland Employee Portal");
         add(decorative("ml-intro-ring"),decorative("ml-intro-ring ml-intro-ring-two"),
-            n("div","ml-intro-copy",txt("span","","IDENTITY // BEYOND BOUNDARIES"),txt("h2","","WELCOME TO"),txt("strong","","MOSILAND"),txt("small","","CITIZEN SERVICES")),
+            n("div","ml-intro-copy",txt("span","","IDENTITY // BEYOND BOUNDARIES"),txt("h2","","WELCOME TO"),txt("strong","","MOSILAND"),txt("small","","EMPLOYEE PORTAL")),
             button("ml-intro-skip","Skip intro",this::dismiss));
         getElement().addEventListener("animationend",e->{if("mlIntroExit".equals(e.getEventData().getString("event.animationName")))dismiss();}).addEventData("event.animationName");
     }

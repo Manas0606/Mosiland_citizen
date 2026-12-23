@@ -10,6 +10,7 @@ import com.nimbusds.jose.jwk.*;
 import com.nimbusds.jwt.*;
 import io.mosiland.citizen.config.EsignetConfig;
 import io.mosiland.citizen.security.OidcTransaction;
+import io.mosiland.citizen.security.AuthenticatedIdentity;
 import org.springframework.stereotype.Service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -118,7 +119,7 @@ public class EsignetService {
             throw new AuthenticationFailure(name,reason);
         }
     }
-    public Map<String,Object> exchange(OidcTransaction tx,String code)throws AuthenticationFailure{
+    public AuthenticatedIdentity exchange(OidcTransaction tx,String code)throws AuthenticationFailure{
         Map<String,String> form=new LinkedHashMap<>();
         form.put("grant_type","authorization_code");form.put("code",code);form.put("redirect_uri",config.redirect());
         form.put("client_id",config.clientId());form.put("code_verifier",tx.verifier());
@@ -135,7 +136,7 @@ public class EsignetService {
         String raw=stage("UserInfo retrieval",()->request(config.userinfo(),null,accessToken));
         Map<String,Object> info=stage("UserInfo processing",()->decodeBackchannelUserInfo(raw));
         validateSubject(id,info);
-        return stage("Profile mapping",()->profiles.select(info,profiles.fields()));
+        return stage("Profile mapping",()->new AuthenticatedIdentity(id.getIssuer(),config.clientId(),id.getSubject(),profiles.select(info,profiles.fields())));
     }
     static void validateSubject(JWTClaimsSet id,Map<String,Object> info)throws AuthenticationFailure{
         if(id.getSubject()==null||id.getSubject().isBlank()||!id.getSubject().equals(info.get("sub")))

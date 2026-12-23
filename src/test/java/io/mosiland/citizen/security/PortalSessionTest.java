@@ -13,6 +13,6 @@ class PortalSessionTest {
         assertFalse(PortalSession.callback(s,"invalid","code"));assertNull(PortalSession.consume(s));
     }
     @Test void clearsProfile(){
-        var s=new MockHttpSession();PortalSession.store(s,Map.of("name","Demo"));assertNotNull(PortalSession.profile(s));PortalSession.clear(s);assertNull(PortalSession.profile(s));
+        var s=new MockHttpSession();PortalSession.store(s,new AuthenticatedIdentity("issuer","client","subject",Map.of("name","Demo")));assertNotNull(PortalSession.profile(s));assertEquals("subject",PortalSession.identity(s).subject());assertFalse(PortalSession.profile(s).containsKey("sub"));PortalSession.clear(s);assertNull(PortalSession.profile(s));assertNull(PortalSession.identity(s));
     }
 }
